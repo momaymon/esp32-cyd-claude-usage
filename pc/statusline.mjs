@@ -19,11 +19,15 @@ const RESEND_MS = 60_000; // resend unchanged data once a minute (keeps "Updated
 const OFFLINE_BACKOFF_MS = 30_000; // after a failed send, wait before trying again
 const TIMEOUT_MS = 3000;
 
+// Returns { cfg } or { cfg: null, error } with a message for the status line.
 function loadConfig() {
   try {
-    return JSON.parse(readFileSync(join(dirname(SELF), "config.json"), "utf8"));
-  } catch {
-    return null;
+    const text = readFileSync(join(dirname(SELF), "config.json"), "utf8");
+    // Windows PowerShell 5.1 and some editors save UTF-8 with a BOM, which JSON.parse rejects.
+    return { cfg: JSON.parse(text.replace(/^\uFEFF/, "")) };
+  } catch (e) {
+    const error = e.code === "ENOENT" ? "no pc/config.json" : "bad pc/config.json";
+    return { cfg: null, error };
   }
 }
 
@@ -102,7 +106,7 @@ function buildPayload(input) {
 }
 
 async function main() {
-  const cfg = loadConfig();
+  const { cfg, error: configError } = loadConfig();
   const mode = process.argv[2];
 
   // Child: the detached sender started below.
@@ -123,7 +127,7 @@ async function main() {
 
   const hasUsage = session.pct !== null || weekly.pct !== null;
   if (!cfg) {
-    parts.push("no pc/config.json");
+    parts.push(configError);
   } else if (test) {
     const err = await sendAndRecord(cfg, payload, JSON.stringify(payload));
     parts.push(err ? `CYD offline (${err})` : `sent to ${cfg.host}`);
