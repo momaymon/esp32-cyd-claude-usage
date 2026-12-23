@@ -63,7 +63,7 @@ pio run -t upload; pio device monitor
 { "host": "http://192.168.1.50", "token": "ค่าเดียวกับ API_TOKEN" }
 ```
 
-> แนะนำให้ใส่ IP ตรงๆ ใช้ `http://claude-usage.local` (mDNS) ได้ แต่บน Windows บางเครื่องหาไม่เจอ
+> แนะนำให้ใส่ IP ตรงๆ (จะใส่ `http://` นำหน้าหรือใส่แค่ `192.168.1.50` ก็ได้) ใช้ `http://claude-usage.local` (mDNS) ได้ แต่บน Windows บางเครื่องหาไม่เจอ
 > ถ้าเป็นไปได้ให้จอง IP ของบอร์ดใน router ไว้ (DHCP reservation)
 
 ทดสอบด้วยข้อมูลจำลอง (จอควรขึ้น 42% / 67%):

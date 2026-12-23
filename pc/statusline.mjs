@@ -60,6 +60,12 @@ function fakeInput() {
   };
 }
 
+// The board's screen shows a bare IP, so accept "192.168.1.50" as well as "http://192.168.1.50".
+function usageUrl(host) {
+  const base = /^https?:\/\//i.test(host) ? host : `http://${host}`;
+  return `${base.replace(/\/$/, "")}/usage`;
+}
+
 // fetch's abort can't interrupt a slow DNS (.local) lookup, so race it with a hard timer.
 function send(cfg, payload) {
   const timer = new Promise((_, reject) =>
@@ -68,7 +74,7 @@ function send(cfg, payload) {
       TIMEOUT_MS,
     ),
   );
-  const post = fetch(`${cfg.host.replace(/\/$/, "")}/usage`, {
+  const post = fetch(usageUrl(cfg.host), {
     method: "POST",
     headers: { "Content-Type": "application/json", "X-Token": cfg.token },
     body: JSON.stringify(payload),
